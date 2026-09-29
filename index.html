@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every Body Counts · CHI 2027 Workshop</title>
+  <meta name="description" content="CHI 2027 workshop on embodied user simulation: what would it take for designers to routinely use biomechanical simulations of users?">
+  <meta property="og:title" content="Every Body Counts: Towards Embodied User Simulation in HCI">
+  <meta property="og:description" content="CHI 2027 Workshop · Pittsburgh · May 2027">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --surface: #ffffff;
+      --surface-2: #f3f1ec;
+      --ink: #1c2230;
+      --ink-soft: #4a5263;
+      --muted: #7a8193;
+      --line: #e4e1da;
+      --accent: #d9573b;        /* muscle red */
+      --accent-soft: #fbe7e1;
+      --accent-2: #1f7a74;      /* teal */
+      --accent-2-soft: #dff0ee;
+      --shadow: 0 1px 2px rgba(28,34,48,.05), 0 8px 24px rgba(28,34,48,.06);
+      --radius: 16px;
+      --maxw: 1080px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151c;
+        --surface: #1a1f29;
+        --surface-2: #202634;
+        --ink: #eceef3;
+        --ink-soft: #b9bfcc;
+        --muted: #8a92a3;
+        --line: #2c3342;
+        --accent: #ff7a5c;
+        --accent-soft: #3a2420;
+        --accent-2: #4fc1b8;
+        --accent-2-soft: #173230;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 650; line-height: 1.15; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 .6rem; }
+    h3 { font-size: 1.15rem; margin: 0 0 .35rem; font-weight: 600; }
+    p { margin: 0 0 1rem; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+    /* ---------- nav ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(140%) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+    .brand { font-family: "Fraunces", serif; font-weight: 650; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+    .nav ul a { color: var(--ink-soft); text-decoration: none; }
+    .nav ul a:hover { color: var(--ink); }
+    @media (max-width: 860px) { .nav ul { display: none; } }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; overflow: hidden; padding: 72px 0 64px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+    @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .hero-art { max-width: 280px; margin: 0 auto; } }
+    .eyebrow {
+      display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-size: .82rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2);
+      margin-bottom: 14px;
+    }
+    .eyebrow .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+    .hero h1 { font-size: clamp(2.3rem, 5.5vw, 3.9rem); margin: 0 0 12px; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero .sub { font-family: "Fraunces", serif; font-size: clamp(1.15rem, 2.2vw, 1.45rem); color: var(--ink-soft); margin-bottom: 18px; font-weight: 500; }
+    .hero .lead { color: var(--ink-soft); max-width: 58ch; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px;
+      font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid transparent;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { color: #fff; background: color-mix(in srgb, var(--accent) 88%, black); }
+    .btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
+    .btn-ghost:hover { color: var(--ink); border-color: var(--ink-soft); }
+    .hero-art svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- sections ---------- */
+    section { padding: 64px 0; }
+    section.alt { background: var(--surface-2); }
+    .kicker { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .intro { max-width: 68ch; color: var(--ink-soft); font-size: 1.05rem; }
+    .grid { display: grid; gap: 18px; margin-top: 28px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .card p { color: var(--ink-soft); margin: 0; font-size: .96rem; }
+    .num { font-family: "Fraunces", serif; font-size: 1.6rem; color: var(--accent); line-height: 1; margin-bottom: 10px; display: block; }
+    .tag {
+      display: inline-block; font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-2-soft); color: var(--accent-2); margin-bottom: 10px;
+    }
+    .card.open { border-style: dashed; box-shadow: none; background: transparent; }
+
+    /* ---------- dates ---------- */
+    .dates { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .dates li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative; }
+    .dates .d { font-family: "Fraunces", serif; font-size: 1.25rem; display: block; }
+    .dates .l { color: var(--ink-soft); font-size: .92rem; }
+    .dates li.key { border-color: var(--accent); background: var(--accent-soft); }
+    .dates li.key .d { color: var(--accent); }
+
+    /* ---------- cfp ---------- */
+    .cfp { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; margin-top: 24px; }
+    @media (max-width: 860px) { .cfp { grid-template-columns: 1fr; } }
+    .check { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .check li { padding-left: 28px; position: relative; margin-bottom: 8px; color: var(--ink-soft); }
+    .check li::before {
+      content: ""; position: absolute; left: 0; top: .45em; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent-2-soft); box-shadow: inset 0 0 0 5px var(--accent-2);
+    }
+    .aside { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); align-self: start; }
+    .aside dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: .95rem; }
+    .aside dt { color: var(--muted); }
+    .aside dd { margin: 0; font-weight: 500; }
+
+    /* ---------- schedule ---------- */
+    .session { margin-top: 26px; }
+    .session h3 { display: flex; align-items: baseline; gap: 10px; }
+    .session h3 small { font-family: "Inter", sans-serif; font-weight: 500; color: var(--muted); font-size: .85rem; }
+    .row { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .row:last-child { border-bottom: 1px solid var(--line); }
+    .row .t { font-weight: 600; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+    .row b { display: block; font-weight: 600; }
+    .row span { color: var(--ink-soft); font-size: .94rem; }
+
+    /* ---------- outcome banner ---------- */
+    .banner {
+      margin-top: 28px; border-radius: 20px; padding: 28px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft));
+      border: 1px solid var(--line);
+    }
+    .banner h3 { font-size: 1.4rem; }
+
+    /* ---------- people ---------- */
+    .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 22px; margin-top: 28px; }
+    @media (max-width: 640px) { .people { grid-template-columns: repeat(2, 1fr); } }
+    .person { text-align: center; }
+    .avatar {
+      width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center;
+      font-family: "Fraunces", serif; font-size: 1.8rem; color: var(--accent);
+      background: var(--accent-soft); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .person b { display: block; }
+    .person span { color: var(--muted); font-size: .9rem; }
+    .person a { font-size: .85rem; }
+
+    /* ---------- series ---------- */
+    .series { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 26px; }
+    .series .card { position: relative; }
+    .series .yr { font-family: "Fraunces", serif; color: var(--muted); font-size: .95rem; }
+    .series .now { border-color: var(--accent); }
+
+    footer { padding: 36px 0 48px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    .todo { background: #fff3b0; color: #5a4a00; padding: 0 4px; border-radius: 4px; font-size: .9em; }
+    @media (prefers-color-scheme: dark) { .todo { background: #4a4000; color: #ffec8a; } }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } .hero-art .trace { animation: none !important; } }
+    .hero-art .trace { stroke-dasharray: 6 8; animation: dash 18s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -280; } }
+  </style>
+</head>
+<body>
+
+<!-- =================================================================
+     DRAFT website for the CHI 2027 workshop "Every Body Counts".
+     Everything marked with class="todo" still needs to be filled in.
+     Organiser photos: put square images into images/ and replace the
+     initials in the .avatar divs with <img src="images/NAME.jpg" alt="">.
+     ================================================================= -->
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">Every Body <span>Counts</span></a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#dates">Dates</a></li>
+      <li><a href="#cfp">Call for Participation</a></li>
+      <li><a href="#programme">Programme</a></li>
+      <li><a href="#organisers">Organisers</a></li>
+      <li><a href="#series">Series</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">CHI 2027 Workshop <span class="dot"></span> Pittsburgh, USA <span class="dot"></span> May 2027</div>
+      <h1>Every <em>Body</em> Counts</h1>
+      <p class="sub">Towards Embodied User Simulation in HCI</p>
+      <p class="lead">Users interact with technology through their bodies: they reach, tap, grasp, and gesture, and the effort of these movements shapes what they decide to do. Biomechanical user simulations can now predict movement, effort, and fatigue. What would it take for designers to routinely use them?</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#cfp">Submit a problem statement →</a>
+        <a class="btn btn-ghost" href="#about">Learn more</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <!-- Abstract figure: a reaching arm (shoulder, elbow, wrist) with muscle lines and a movement trajectory towards a target -->
+      <svg viewBox="20 40 380 320" fill="none">
+        <!-- target -->
+        <circle cx="320" cy="92" r="42" fill="var(--accent-2-soft)"/>
+        <circle cx="320" cy="92" r="13" fill="var(--accent-2)"/>
+        <!-- movement trajectory from hand to target -->
+        <path class="trace" d="M236 188 C 262 150, 282 118, 314 98" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- torso and head -->
+        <circle cx="86" cy="118" r="26" fill="var(--line)"/>
+        <path d="M84 160 C 78 220, 76 280, 80 350" stroke="var(--line)" stroke-width="34" stroke-linecap="round"/>
+        <!-- upper arm and forearm -->
+        <path d="M100 176 L 158 250 L 236 188" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- muscles -->
+        <path d="M108 166 C 136 190, 148 218, 154 238" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+        <path d="M94 192 C 112 222, 132 246, 150 262" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+        <path d="M166 242 C 188 222, 208 206, 228 194" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+        <!-- joints -->
+        <circle cx="100" cy="176" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <circle cx="158" cy="250" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <circle cx="236" cy="188" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <!-- annotations -->
+        <text x="176" y="284" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">effort</text>
+        <text x="250" y="232" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">movement</text>
+        <text x="298" y="160" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">goal</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="about">
+  <div class="wrap">
+    <div class="kicker">About the workshop</div>
+    <h2>The body is the missing layer of user simulation</h2>
+    <p class="intro">Simulated users are increasingly used in HCI, including recent agents based on large language models. Yet they rarely model the layer between users' goals and the resulting changes to an interface: the goal-directed body movements through which users act, and which, in turn, shape their decisions. Biomechanical user simulations, in which musculoskeletal models are controlled to perform interaction tasks, are built from first principles. Their predictions can be tested against measurements and can help explain <em>why</em> users behave the way they do.</p>
+    <div class="grid g4">
+      <div class="card"><span class="num">01</span><h3>Users interact through movement</h3><p>Thumb reach limits one-handed phone use, walking reduces touch accuracy, and mid-air input quickly tires the arm.</p></div>
+      <div class="card"><span class="num">02</span><h3>The body shapes decisions</h3><p>Physical effort influences which strategy, input method, or device users choose, and when they abandon a task.</p></div>
+      <div class="card"><span class="num">03</span><h3>Bodies differ</h3><p>Designs that assume an average body exclude people with different sizes, strengths, ages, and motor abilities.</p></div>
+      <div class="card"><span class="num">04</span><h3>Physical harm accumulates</h3><p>Strain builds up over hours, months, or years, which short laboratory studies cannot capture.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="areas">
+  <div class="wrap">
+    <div class="kicker">Where the body matters</div>
+    <h2>Application areas</h2>
+    <p class="intro">The potential of biomechanical simulations for HCI is enormous, but how to realise it is unclear. We start from concrete problems in areas such as these, and welcome many more.</p>
+    <div class="grid g3">
+      <div class="card"><span class="tag">Work</span><h3>Workstations, tools, exoskeletons</h3><p>How do workers actually move with a new device, and how does fatigue accumulate over a shift?</p></div>
+      <div class="card"><span class="tag">Mobility</span><h3>In-vehicle interaction</h3><p>How long do reaching and pointing take while the vehicle moves, and how long are the driver's eyes off the road?</p></div>
+      <div class="card"><span class="tag">Accessibility &amp; health</span><h3>Designing for every body</h3><p>Can an interface or VR application be used comfortably by people with specific abilities, before they are asked to test it?</p></div>
+      <div class="card"><span class="tag">Physical human–AI</span><h3>Robots, exoskeletons, EMS</h3><p>When assistive systems are trained on simulated users, errors in the simulation directly affect real people.</p></div>
+      <div class="card open"><span class="tag">Your area?</span><h3>Sports, games, XR, and more</h3><p>If body movement matters in your work, your perspective is welcome, including sceptical ones.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="dates">
+  <div class="wrap">
+    <div class="kicker">Important dates</div>
+    <h2>Key dates</h2>
+    <p class="intro">All deadlines are 23:59 Anywhere on Earth (AoE).</p>
+    <ul class="dates">
+      <li><span class="d">17 Dec 2026</span><span class="l">Call for participation opens</span></li>
+      <li class="key"><span class="d">11 Feb 2027</span><span class="l">Problem statement submission deadline</span></li>
+      <li><span class="d"><span class="todo">TBA</span> Feb 2027</span><span class="l">Notification of acceptance</span></li>
+      <li><span class="d">10–14 May 2027</span><span class="l">CHI 2027, Pittsburgh (workshop day <span class="todo">TBA</span>)</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="alt" id="cfp">
+  <div class="wrap">
+    <div class="kicker">Call for participation</div>
+    <h2>Bring a problem where the body matters</h2>
+    <div class="cfp">
+      <div>
+        <p>This in-person workshop gathers diverse perspectives from across the HCI community: anyone who works with user models, or who designs applications that involve body movement. No background in musculoskeletal modelling or reinforcement learning is required. In two sessions, we will ask what it would take for designers to routinely use biomechanical simulations: what they must predict, how their predictions can be validated, and how they could be used in practice.</p>
+        <p>We invite <strong>1–2 page problem statements</strong> (single-column <a href="https://www.acm.org/publications/proceedings-template">ACM template</a>) describing:</p>
+        <ul class="check">
+          <li>a concrete interaction in which body movement matters,</li>
+          <li>its stakeholders and current evaluation practice,</li>
+          <li>what a simulation would need to predict to be trusted.</li>
+        </ul>
+        <p>Accepted statements will be published on this website and collected on arXiv. At least one author of each accepted statement and at least two organisers will attend the workshop in person.</p>
+        <div class="cta"><a class="btn btn-primary" href="#" aria-disabled="true">Submission link <span class="todo">TBA</span></a></div>
+      </div>
+      <aside class="aside" aria-label="Submission facts">
+        <dl>
+          <dt>Format</dt><dd>In person, two sessions</dd>
+          <dt>Submission</dt><dd>1–2 pages, ACM single column</dd>
+          <dt>Deadline</dt><dd>11 February 2027 (AoE)</dd>
+          <dt>Submit via</dt><dd><span class="todo">EasyChair / form link</span></dd>
+          <dt>Publication</dt><dd>Website and arXiv</dd>
+          <dt>Participants</dt><dd>25–40 expected</dd>
+          <dt>Contact</dt><dd><a href="mailto:fjf33@cam.ac.uk">fjf33@cam.ac.uk</a></dd>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="programme">
+  <div class="wrap">
+    <div class="kicker">Programme</div>
+    <h2>Tentative schedule</h2>
+    <p class="intro">Before the workshop, we share a short primer on what current biomechanical simulations can and cannot do, so that everyone can take full part in the discussions.</p>
+
+    <div class="session">
+      <h3>Session 1 · What should embodied simulated users predict? <small>~80 min</small></h3>
+      <div class="row"><div class="t">25 min</div><div><b>Welcome, background poll, and opening talk</b><span>A live poll forms domain groups; the organisers show what simulations can predict today and where they fail.</span></div></div>
+      <div class="row"><div class="t">45 min</div><div><b>Design requirements in moderated domain groups</b><span>Authors present their problem statements; each group defines what simulations must predict and which evidence would be needed to trust them.</span></div></div>
+      <div class="row"><div class="t">10 min</div><div><b>Short reports</b><span>First themes across domains.</span></div></div>
+    </div>
+
+    <div class="session">
+      <h3>Session 2 · How would they be used in practice? <small>~80 min</small></h3>
+      <div class="row"><div class="t">40 min</div><div><b>Scenario storyboarding in mixed groups</b><span>Groups storyboard how a simulated user would be used in a real design process, and where it could fail.</span></div></div>
+      <div class="row"><div class="t">25 min</div><div><b>Gallery walk and synthesis</b><span>We cluster requirements and limitations and formulate the most important ones as grand challenges.</span></div></div>
+      <div class="row"><div class="t">15 min</div><div><b>Next steps and closing</b><span>Working groups for the white paper.</span></div></div>
+    </div>
+
+    <div class="banner">
+      <div class="kicker">Outcome</div>
+      <h3>White paper: Grand Challenges for Biomechanical User Simulations</h3>
+      <p style="margin:0;color:var(--ink-soft)">Derived from the requirements, validation criteria, storyboards, and a map of current limitations identified by participants. All participants will be invited to co-author it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="organisers">
+  <div class="wrap">
+    <div class="kicker">Organisers</div>
+    <h2>Who we are</h2>
+    <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, and human–machine cooperation in safety-critical settings.</p>
+    <div class="people">
+      <!-- TODO: replace initials with photos, e.g. <div class="avatar"><img src="images/fischer.jpg" alt=""></div> -->
+      <div class="person"><div class="avatar">FF</div><b>Florian Fischer</b><span>University of Cambridge</span></div>
+      <div class="person"><div class="avatar">PE</div><b>Patrick Ebel</b><span>Hasso Plattner Institute</span></div>
+      <div class="person"><div class="avatar">JB</div><b>Joanna Bergström</b><span>University of Copenhagen</span></div>
+      <div class="person"><div class="avatar">PW</div><b>Philipp Wintersberger</b><span>IT:U Linz</span></div>
+      <div class="person"><div class="avatar">PK</div><b>Per Ola Kristensson</b><span>University of Cambridge</span></div>
+      <div class="person"><div class="avatar">NB</div><b>Nadia Bianchi-Berthouze</b><span>University College London</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="series">
+  <div class="wrap">
+    <div class="kicker">Workshop series</div>
+    <h2>Part of an ongoing conversation</h2>
+    <div class="series">
+      <div class="card"><div class="yr">UIST 2025 · Busan</div><h3>Mind &amp; Motion</h3><p>Integrating biomechanics and cognitive models in HCI; around 30 participants. <a href="https://mind-and-motion.github.io/">Website</a></p></div>
+      <div class="card"><div class="yr">S³CIX 2026 · Glasgow</div><h3>Expert workshop</h3><p>Grand challenges of biomechanical interaction modelling and a timeline for addressing them. <a href="https://s3cix.computationalinteraction.org/workshops/workshop_Biomech/">Website</a></p></div>
+      <div class="card now"><div class="yr">CHI 2027 · Pittsburgh</div><h3>Every Body Counts</h3><p>Opening the discussion to the wider HCI community.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Every Body Counts · Workshop at <a href="https://chi2027.acm.org/">ACM CHI 2027</a></span>
+    <span>Contact: <a href="mailto:fjf33@cam.ac.uk">fjf33@cam.ac.uk</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
