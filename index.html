@@ -163,9 +163,10 @@
     .banner h3 { font-size: 1.4rem; }
 
     /* ---------- people ---------- */
-    .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 22px; margin-top: 28px; }
-    @media (max-width: 640px) { .people { grid-template-columns: repeat(2, 1fr); } }
-    .person { text-align: center; }
+    .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 22px; margin-top: 28px; }
+    .person { text-align: center; flex: 0 0 calc((100% - 3 * 22px) / 4); }
+    @media (max-width: 900px) { .person { flex-basis: calc((100% - 2 * 22px) / 3); } }
+    @media (max-width: 640px) { .person { flex-basis: calc((100% - 22px) / 2); } }
     .avatar {
       width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center;
       font-family: "Fraunces", serif; font-size: 1.8rem; color: var(--accent);
@@ -326,7 +327,7 @@
           <dt>Deadline</dt><dd>11 February 2027 (AoE)</dd>
           <dt>Submit via</dt><dd><span class="todo">TBA</span></dd>
           <dt>Publication</dt><dd>Website and arXiv</dd>
-          <dt>Participants</dt><dd>25–40 expected</dd>
+          <dt>Participants</dt><dd>30–40 expected</dd>
           <dt>Contact</dt><dd><a href="mailto:fjf33@cam.ac.uk">fjf33@cam.ac.uk</a></dd>
         </dl>
       </aside>
@@ -366,7 +367,7 @@
   <div class="wrap">
     <div class="kicker">Organisers</div>
     <h2>Who we are</h2>
-    <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings.</p>
+    <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, extended reality, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings.</p>
     <div class="people">
       <!-- TODO: replace initials with photos, e.g. <div class="avatar"><img src="images/fischer.jpg" alt=""></div> -->
       <div class="person"><div class="avatar">FF</div><b>Florian Fischer</b><span>University of Cambridge</span></div>
@@ -375,11 +376,14 @@
       <div class="person"><div class="avatar">MC</div><b>Mark Colley</b><span>University College London</span></div>
       <div class="person"><div class="avatar">PE</div><b>Patrick Ebel</b><span>Hasso Plattner Institute</span></div>
       <div class="person"><div class="avatar">AF</div><b>Arthur Fleig</b><span>ScaDS.AI, Leipzig University</span></div>
+      <div class="person"><div class="avatar">HJ</div><b>Haoyang Jiang</b><span>Monash University</span></div>
       <div class="person"><div class="avatar">PK</div><b>Per Ola Kristensson</b><span>University of Cambridge</span></div>
       <div class="person"><div class="avatar">DK</div><b>Dana Kulić</b><span>Monash University</span></div>
       <div class="person"><div class="avatar">FL</div><b>Franklin Mingzhe Li</b><span>UNC-Chapel Hill</span></div>
       <div class="person"><div class="avatar">AO</div><b>Antti Oulasvirta</b><span>Aalto University</span></div>
+      <div class="person"><div class="avatar">YP</div><b>Yun Suen Pai</b><span>University of Auckland</span></div>
       <div class="person"><div class="avatar">PW</div><b>Philipp Wintersberger</b><span>IT:U Linz</span></div>
+      <div class="person"><div class="avatar">CX</div><b>Cleo Xiao</b><span>University of Copenhagen</span></div>
     </div>
   </div>
 </section>
