@@ -25,7 +25,7 @@
       --accent-2-soft: #dff0ee;
       --shadow: 0 1px 2px rgba(28,34,48,.05), 0 8px 24px rgba(28,34,48,.06);
       --radius: 16px;
-      --maxw: 1080px;
+      --maxw: 1240px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -99,7 +99,21 @@
     .btn-primary:hover { color: #fff; background: color-mix(in srgb, var(--accent) 88%, black); }
     .btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
     .btn-ghost:hover { color: var(--ink); border-color: var(--ink-soft); }
-    .hero-art svg { width: 100%; height: auto; display: block; }
+    .hero-art svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .hero-art .goal { cursor: grab; }
+    .hero-art .goal:active { cursor: grabbing; }
+    .hero-art .goal:focus { outline: none; }
+    .hero-art .goal:focus-visible .goal-ring { stroke: var(--accent); stroke-width: 3; }
+    .hero-art .unreach .goal-ring { fill: var(--accent-soft); }
+    .hero-art .unreach .goal-dot { fill: var(--accent); }
+    .fig-controls { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: .85rem; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+    .fig-controls label { display: flex; align-items: center; gap: 8px; }
+    .fig-controls input[type=range] { width: 130px; accent-color: var(--accent); }
+    .fig-hint { width: 100%; text-align: center; }
+    .fig-controls .effort { display: flex; align-items: center; gap: 8px; }
+    .fig-controls b { min-width: 3ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .meter { width: 90px; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: inline-block; }
+    .meter span { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .15s linear; }
 
     /* ---------- sections ---------- */
     section { padding: 64px 0; }
@@ -197,15 +211,15 @@
 <body>
 
 <!-- =================================================================
-     DRAFT website for the CHI 2027 workshop "Every Body Counts".
-     Everything marked with class="todo" still needs to be filled in.
+     Website of the CHI 2027 workshop "Every Body Counts".
+     Items marked with class="todo" still need to be filled in.
      Organiser photos: put square images into images/ and replace the
      initials in the .avatar divs with <img src="images/NAME.jpg" alt="">.
      ================================================================= -->
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top">Every Body <span>Counts</span></a>
+    <a class="brand" href="#top">Every <span>Body</span> Counts</a>
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#dates">Dates</a></li>
@@ -223,38 +237,38 @@
       <div class="eyebrow">CHI 2027 Workshop <span class="dot"></span> Pittsburgh, USA <span class="dot"></span> May 2027</div>
       <h1>Every <em>Body</em> Counts</h1>
       <p class="sub">Towards Embodied User Simulation in HCI</p>
-      <p class="lead">Users interact with technology through their bodies: they reach, tap, grasp, and gesture, and the effort of these movements shapes what they decide to do. Biomechanical user simulations can now predict movement, effort, and fatigue. What would it take for designers to routinely use them?</p>
+      <p class="lead">Users interact through their bodies: they reach, tap, and gesture, and the effort of these movements shapes their decisions. Musculoskeletal models controlled according to established theories of motor control can capture this. What would it take for designers to routinely use such embodied user simulations?</p>
       <div class="cta">
         <a class="btn btn-primary" href="#cfp">Submit a problem statement →</a>
         <a class="btn btn-ghost" href="#about">Learn more</a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <!-- Abstract figure: a reaching arm (shoulder, elbow, wrist) with muscle lines and a movement trajectory towards a target -->
-      <svg viewBox="20 40 380 320" fill="none">
-        <!-- target -->
-        <circle cx="320" cy="92" r="42" fill="var(--accent-2-soft)"/>
-        <circle cx="320" cy="92" r="13" fill="var(--accent-2)"/>
-        <!-- movement trajectory from hand to target -->
-        <path class="trace" d="M236 188 C 262 150, 282 118, 314 98" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- torso and head -->
-        <circle cx="86" cy="118" r="26" fill="var(--line)"/>
-        <path d="M84 160 C 78 220, 76 280, 80 350" stroke="var(--line)" stroke-width="34" stroke-linecap="round"/>
-        <!-- upper arm and forearm -->
-        <path d="M100 176 L 158 250 L 236 188" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- muscles -->
-        <path d="M108 166 C 136 190, 148 218, 154 238" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" opacity=".9"/>
-        <path d="M94 192 C 112 222, 132 246, 150 262" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" opacity=".5"/>
-        <path d="M166 242 C 188 222, 208 206, 228 194" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" opacity=".75"/>
-        <!-- joints -->
-        <circle cx="100" cy="176" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
-        <circle cx="158" cy="250" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
-        <circle cx="236" cy="188" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
-        <!-- annotations -->
-        <text x="176" y="284" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">effort</text>
-        <text x="250" y="232" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">movement</text>
-        <text x="298" y="160" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">goal</text>
+    <div class="hero-art">
+      <!-- Interactive figure: a two-segment arm reaches for a draggable goal (inverse kinematics).
+           The body-size slider scales the whole person; muscle thickness shows a simplified shoulder effort. -->
+      <svg id="armfig" viewBox="20 40 380 320" fill="none" role="img" aria-labelledby="armfig-title">
+        <title id="armfig-title">Interactive illustration: a simulated arm reaches for a target. Drag the target or change the body size to see how reach and shoulder effort change.</title>
+        <path id="trace" class="trace" d="" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle id="head" cx="86" cy="118" r="26" fill="var(--line)"/>
+        <path id="torso" d="" stroke="var(--line)" stroke-width="34" stroke-linecap="round"/>
+        <path id="bones" d="" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="m1" d="" stroke="var(--accent)" stroke-linecap="round" opacity=".9"/>
+        <path id="m2" d="" stroke="var(--accent)" stroke-linecap="round" opacity=".5"/>
+        <path id="m3" d="" stroke="var(--accent)" stroke-linecap="round" opacity=".75"/>
+        <circle id="jS" r="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <circle id="jE" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <circle id="jH" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+        <g id="goal" class="goal" tabindex="0" role="slider" aria-label="Target position. Use the arrow keys to move it." aria-valuetext="">
+          <circle class="goal-ring" r="34" fill="var(--accent-2-soft)" stroke="transparent" stroke-width="3"/>
+          <circle class="goal-dot" r="12" fill="var(--accent-2)"/>
+          <text id="goalLabel" y="56" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--muted)">target</text>
+        </g>
       </svg>
+      <div class="fig-controls">
+        <label for="bodysize">Body size <input id="bodysize" type="range" min="0.75" max="1.25" step="0.01" value="1"></label>
+        <span class="effort">Shoulder effort <span class="meter" aria-hidden="true"><span id="effortBar"></span></span> <b id="effortOut" aria-live="polite">–</b></span>
+        <span class="fig-hint">A simulated arm reaches for the target. Drag the target or change the body size to see how reach and effort change.</span>
+      </div>
     </div>
   </div>
 </header>
@@ -267,8 +281,8 @@
     <h2>The body is the missing layer of user simulation</h2>
     <p class="intro">Simulated users are increasingly used in HCI, including recent agents based on large language models. Yet they rarely model the layer between users' goals and the resulting changes to an interface: the goal-directed body movements through which users act, and which, in turn, shape their decisions. In biomechanical user simulations, musculoskeletal models are controlled according to established theories of motor control, so that performance, effort, and fatigue emerge from a physiologically plausible process rather than being predicted from statistical regularities in data. Their predictions can be tested against measurements and can help explain <em>why</em> users behave the way they do.</p>
     <div class="grid g4">
-      <div class="card"><span class="num">01</span><h3>Users interact through movement</h3><p>Thumb reach limits one-handed phone use, walking reduces touch accuracy, and mid-air input quickly tires the arm.</p></div>
-      <div class="card"><span class="num">02</span><h3>The body shapes decisions</h3><p>Physical effort influences which strategy, input method, or device users choose, and when they abandon a task.</p></div>
+      <div class="card"><span class="num">01</span><h3>The body constrains what users can do</h3><p>Thumb reach limits one-handed phone use, walking reduces touch accuracy, and mid-air input quickly tires the arm.</p></div>
+      <div class="card"><span class="num">02</span><h3>It shapes what users choose to do</h3><p>Physical effort influences which strategy, input method, or device users choose, and when they abandon a task.</p></div>
       <div class="card"><span class="num">03</span><h3>Bodies differ</h3><p>Designs that assume an average body exclude people with different sizes, strengths, ages, and motor abilities.</p></div>
       <div class="card"><span class="num">04</span><h3>Physical harm accumulates</h3><p>Strain builds up over hours, months, or years, which short laboratory studies cannot capture.</p></div>
     </div>
@@ -284,7 +298,7 @@
       <div class="card"><span class="tag">Work</span><h3>Workstations, tools, exoskeletons</h3><p>How do workers actually move with a new device, and how does fatigue accumulate over a shift?</p></div>
       <div class="card"><span class="tag">Mobility</span><h3>In-vehicle interaction</h3><p>How long do reaching and pointing take while the vehicle moves, and how long are the driver's eyes off the road?</p></div>
       <div class="card"><span class="tag">Accessibility &amp; health</span><h3>Designing for every body</h3><p>Can an interface or VR application be used comfortably by people with specific abilities, before they are asked to test it?</p></div>
-      <div class="card"><span class="tag">Physical human–AI</span><h3>Robots, exoskeletons, EMS</h3><p>When assistive systems are trained on simulated users, errors in the simulation directly affect real people.</p></div>
+      <div class="card"><span class="tag">Physical human–AI</span><h3>Robots, exoskeletons, EMS</h3><p>When assistive systems are trained on simulated users, errors directly affect real people, and the most realistic user model is not necessarily the most useful one.</p></div>
       <div class="card open"><span class="tag">Your area?</span><h3>Sports, games, XR, and more</h3><p>If body movement matters in your work, your perspective is welcome, including sceptical ones.</p></div>
     </div>
   </div>
@@ -298,7 +312,7 @@
     <ul class="dates">
       <li><span class="d">17 Dec 2026</span><span class="l">Call for participation opens</span></li>
       <li class="key"><span class="d">11 Feb 2027</span><span class="l">Problem statement submission deadline</span></li>
-      <li><span class="d"><span class="todo">TBA</span> Feb 2027</span><span class="l">Notification of acceptance</span></li>
+      <li><span class="d"><span class="todo">TBA</span></span><span class="l">Notification of acceptance</span></li>
       <li><span class="d">10–14 May 2027</span><span class="l">CHI 2027, Pittsburgh (workshop day <span class="todo">TBA</span>)</span></li>
     </ul>
   </div>
@@ -310,14 +324,15 @@
     <h2>Bring a problem where the body matters</h2>
     <div class="cfp">
       <div>
-        <p>This in-person workshop gathers diverse perspectives from across the HCI community: anyone who works with user models, or who designs applications that involve body movement. No background in musculoskeletal modelling or reinforcement learning is required. In two sessions, we will ask what it would take for designers to routinely use biomechanical simulations: what they must predict, how their predictions can be validated, and how they could be used in practice.</p>
+        <p>Users interact through their bodies, and the effort of their movements shapes their decisions. Musculoskeletal models controlled according to established theories of motor control can capture this, enabling embodied user simulations that can be tested against measurements and help explain why users behave as they do.</p>
+        <p>This in-person workshop gathers diverse perspectives from across the HCI community: anyone who works with user models or designs applications that involve body movement, for example at work, in vehicles, for accessibility and health, or in physical human–AI interaction. No background in musculoskeletal modelling or reinforcement learning is required. In two sessions, we will identify what embodied simulated users must predict to support design decisions, how their predictions can be validated, and how they could be used in practice.</p>
         <p>We invite <strong>1–2 page problem statements</strong> (single-column <a href="https://www.acm.org/publications/proceedings-template">ACM template</a>) describing:</p>
         <ul class="check">
           <li>a concrete interaction in which body movement matters,</li>
           <li>its stakeholders and current evaluation practice,</li>
           <li>what a simulation would need to predict to be trusted.</li>
         </ul>
-        <p>Accepted statements will be published on this website and as workshop proceedings on arXiv. At least one author of each accepted statement and at least two organisers will attend the workshop in person.</p>
+        <p>Accepted statements will be published on this website and as workshop proceedings on arXiv. At least one author of each accepted statement must register for the workshop and attend in person.</p>
         <div class="cta"><a class="btn btn-primary" href="#" aria-disabled="true">Submission link <span class="todo">TBA</span></a></div>
       </div>
       <aside class="aside" aria-label="Submission facts">
@@ -326,8 +341,7 @@
           <dt>Submission</dt><dd>1–2 pages, ACM single column</dd>
           <dt>Deadline</dt><dd>11 February 2027 (AoE)</dd>
           <dt>Submit via</dt><dd><span class="todo">TBA</span></dd>
-          <dt>Publication</dt><dd>Website and arXiv</dd>
-          <dt>Participants</dt><dd>30–40 expected</dd>
+          <dt>Publication</dt><dd>Website and arXiv proceedings</dd>
           <dt>Contact</dt><dd><a href="mailto:fjf33@cam.ac.uk">fjf33@cam.ac.uk</a></dd>
         </dl>
       </aside>
@@ -339,26 +353,26 @@
   <div class="wrap">
     <div class="kicker">Programme</div>
     <h2>Tentative schedule</h2>
-    <p class="intro">Before the workshop, we share a short primer on what current biomechanical simulations can and cannot do, so that everyone can take full part in the discussions.</p>
+    <p class="intro">One week before the workshop, we publish the accepted problem statements here, together with a short primer on what current biomechanical user simulations can and cannot do, so that participants without a modelling background can take full part.</p>
 
     <div class="session">
       <h3>Session 1 · What should embodied simulated users predict? <small>~80 min</small></h3>
-      <div class="row"><div class="t">30 min</div><div><b>Welcome, background poll, and opening talk</b><span>A live poll forms domain groups; the organisers show what simulations can predict today and where they fail, followed by a short talk by Alexandra Ion (Carnegie Mellon University) on physical interfaces that adapt to users’ bodies.</span></div></div>
+      <div class="row"><div class="t">30 min</div><div><b>Welcome, background poll, and opening talk</b><span>A live poll forms domain groups, each moderated by an organiser. The organisers show what simulations can predict today and where they fail, followed by a short talk by Alexandra Ion (Carnegie Mellon University) on physical interfaces that adapt to users’ bodies.</span></div></div>
       <div class="row"><div class="t">40 min</div><div><b>Design requirements in moderated domain groups</b><span>Authors present their problem statements; each group defines what simulations must predict and which evidence would be needed to trust them.</span></div></div>
-      <div class="row"><div class="t">10 min</div><div><b>Short reports</b><span>First themes across domains.</span></div></div>
+      <div class="row"><div class="t">10 min</div><div><b>Short reports</b><span>Each group shares its most important finding; first themes across domains.</span></div></div>
     </div>
 
     <div class="session">
       <h3>Session 2 · How would they be used in practice? <small>~80 min</small></h3>
-      <div class="row"><div class="t">40 min</div><div><b>Scenario storyboarding in mixed groups</b><span>Groups storyboard how a simulated user would be used in a real design process, and where it could fail.</span></div></div>
+      <div class="row"><div class="t">40 min</div><div><b>Scenario storyboarding in mixed groups</b><span>Groups that mix domains storyboard how a simulated user would be used in a real design process: which question it answers, what it predicts, how its results are checked against real users, and which decision follows.</span></div></div>
       <div class="row"><div class="t">25 min</div><div><b>Gallery walk and synthesis</b><span>We cluster requirements, validation needs, and open challenges, formulate the most important ones as grand challenges, and map the limitations raised by participants.</span></div></div>
-      <div class="row"><div class="t">15 min</div><div><b>Next steps and closing</b><span>Working groups for the white paper, and one next step from each participant.</span></div></div>
+      <div class="row"><div class="t">15 min</div><div><b>Next steps and closing</b><span>Participants join white paper working groups and share one next step.</span></div></div>
     </div>
 
     <div class="banner">
       <div class="kicker">Outcome</div>
       <h3>White paper: Grand Challenges for Biomechanical User Simulations</h3>
-      <p style="margin:0;color:var(--ink-soft)">Derived from the design requirements, validation criteria, and storyboards developed at the workshop, and including a map of current limitations identified by participants. It will be published on arXiv and submitted to an HCI journal, with all participants invited as co-authors. We will also summarise the results in a blog post, and invite participants to a Slack channel to continue the discussion.</p>
+      <p style="margin:0;color:var(--ink-soft)">Derived from the design requirements, validation criteria, and storyboards developed at the workshop, and including a map of current limitations identified by participants. It will be published on arXiv and submitted to an HCI journal, with all participants invited as co-authors.</p>
     </div>
   </div>
 </section>
@@ -367,7 +381,7 @@
   <div class="wrap">
     <div class="kicker">Organisers</div>
     <h2>Who we are</h2>
-    <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, extended reality, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings.</p>
+    <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, extended reality, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings. The team spans career stages from PhD student to full professor.</p>
     <div class="people">
       <!-- TODO: replace initials with photos, e.g. <div class="avatar"><img src="images/fischer.jpg" alt=""></div> -->
       <div class="person"><div class="avatar">FF</div><b>Florian Fischer</b><span>University of Cambridge</span></div>
@@ -409,5 +423,158 @@
   </div>
 </footer>
 
+<script>
+/* Interactive hero figure: 2-link arm with joint limits, a draggable goal,
+   and a body-size slider. The arm moves in joint space towards the reachable
+   posture closest to the goal. Effort = gravitational torque at the shoulder
+   (normalised), a deliberately simple stand-in for a biomechanical model. */
+(function () {
+  const svg = document.getElementById('armfig');
+  if (!svg) return;
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = Math.PI / 180;
+  const VB = { x0: 125, x1: 388, y0: 50, y1: 350 };   // goal stays in front of the person
+  // Joint limits (person faces right; SVG angles, y pointing down):
+  // upper arm from 30 deg behind the body (120) to slightly past vertical (-100);
+  // elbow flexion from straight (0) to 145 deg.
+  const A1 = [-100 * D, 120 * D], FX = [0, 145 * D];
+  let s = 1;                          // body scale
+  let goal = { x: 252, y: 104 };      // goal position (SVG units)
+  let q = null, qT = null;            // current and target joint angles [upper arm, elbow flexion]
+
+  const geom = () => ({ S: { x: 100, y: 350 - 174 * s }, L1: 100 * s, L2: 105 * s });
+  const clamp = (v, [lo, hi]) => Math.min(Math.max(v, lo), hi);
+  // colour for an effort level: theme teal (low) to theme red (high)
+  const hex = v => { const h = v.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  function mix(e) {
+    const cs = getComputedStyle(document.documentElement);
+    const lo = hex(cs.getPropertyValue('--accent-2')), hi = hex(cs.getPropertyValue('--accent'));
+    const k = Math.min(1, Math.max(0, (e - 0.15) / 0.7));
+    return 'rgb(' + lo.map((c, i) => Math.round(c + (hi[i] - c) * k)).join(',') + ')';
+  }
+  function fk(S, L1, L2, [a1, fx]) {
+    const E = { x: S.x + L1 * Math.cos(a1), y: S.y + L1 * Math.sin(a1) };
+    const a2 = a1 - fx;
+    return { E, H: { x: E.x + L2 * Math.cos(a2), y: E.y + L2 * Math.sin(a2) } };
+  }
+  const err = (S, L1, L2, qq, T) => { const { H } = fk(S, L1, L2, qq); return Math.hypot(H.x - T.x, H.y - T.y); };
+  const ok = ([a1, fx]) => a1 >= A1[0] && a1 <= A1[1] && fx >= FX[0] && fx <= FX[1];
+
+  // Reachable posture closest to the goal, respecting the joint limits.
+  function solve(T) {
+    const { S, L1, L2 } = geom();
+    const dx = T.x - S.x, dy = T.y - S.y, a = Math.atan2(dy, dx);
+    const d = Math.min(Math.max(Math.hypot(dx, dy), Math.abs(L1 - L2) + 0.5), L1 + L2 - 0.5);
+    const b = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+    const g = Math.acos((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2));
+    const cand = [a + b, Math.PI - g];                 // analytic elbow-down solution
+    if (ok(cand)) return cand;
+    let best = [clamp(cand[0], A1), clamp(cand[1], FX)], be = err(S, L1, L2, best, T);
+    for (let a1 = A1[0]; a1 <= A1[1]; a1 += 3 * D)      // coarse search inside the limits
+      for (let fx = FX[0]; fx <= FX[1]; fx += 3 * D) {
+        const e = err(S, L1, L2, [a1, fx], T); if (e < be) { be = e; best = [a1, fx]; }
+      }
+    for (let a1 = best[0] - 3 * D; a1 <= best[0] + 3 * D; a1 += 0.5 * D)   // refine
+      for (let fx = best[1] - 3 * D; fx <= best[1] + 3 * D; fx += 0.5 * D) {
+        const c = [clamp(a1, A1), clamp(fx, FX)], e = err(S, L1, L2, c, T);
+        if (e < be) { be = e; best = c; }
+      }
+    return best;
+  }
+
+  // Curved "muscle" alongside a segment P->Q, bulging to one side.
+  function muscle(P, Q, side, bulge, inset) {
+    const dx = Q.x - P.x, dy = Q.y - P.y, L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L, nx = -uy * side, ny = ux * side;
+    const A = { x: P.x + ux * inset + nx * 6, y: P.y + uy * inset + ny * 6 };
+    const B = { x: Q.x - ux * inset + nx * 6, y: Q.y - uy * inset + ny * 6 };
+    const C = { x: (P.x + Q.x) / 2 + nx * bulge, y: (P.y + Q.y) / 2 + ny * bulge };
+    return `M${A.x.toFixed(1)} ${A.y.toFixed(1)} Q ${C.x.toFixed(1)} ${C.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
+  }
+
+  let raf = 0;
+  function update() { qT = solve(goal); if (!q || reduce) q = qT.slice(); if (!raf) raf = requestAnimationFrame(draw); }
+
+  function draw() {
+    raf = 0;
+    q = [q[0] + (qT[0] - q[0]) * 0.18, q[1] + (qT[1] - q[1]) * 0.18];
+    const { S, L1, L2 } = geom();
+    const { E, H } = fk(S, L1, L2, q);
+    const reach = err(S, L1, L2, qT, goal) < 3;
+
+    // body
+    $('head').setAttribute('cx', S.x - 14 * s);
+    $('head').setAttribute('cy', S.y - 50 * s);
+    $('head').setAttribute('r', 24 * s);
+    $('torso').setAttribute('d', `M${S.x - 16} ${S.y - 12 * s} C ${S.x - 22} ${S.y + 50}, ${S.x - 24} ${S.y + 110}, ${S.x - 20} 380`);
+    $('torso').setAttribute('stroke-width', 34 * s);
+    $('bones').setAttribute('d', `M${S.x} ${S.y} L ${E.x} ${E.y} L ${H.x} ${H.y}`);
+    $('bones').setAttribute('stroke-width', 10 * s);
+
+    // simplified effort: gravitational torque at the shoulder, normalised to the arm held straight out
+    const m1 = 0.55, m2 = 0.45;
+    const comX = m1 * (E.x - S.x) / 2 + m2 * ((E.x - S.x) + (H.x - E.x) / 2);
+    const comMax = m1 * L1 / 2 + m2 * (L1 + L2 / 2);
+    const effort = Math.min(1, Math.abs(comX) / comMax);
+    const w = 3 + 7 * effort;
+    $('m1').setAttribute('d', muscle(S, E, -1, 11 * s, 6 * s));
+    $('m1').setAttribute('stroke-width', (w + 1) * s);
+    $('m2').setAttribute('d', muscle(S, E, 1, 9 * s, 10 * s));
+    $('m2').setAttribute('stroke-width', (w * 0.6) * s);
+    $('m3').setAttribute('d', muscle(E, H, -1, 7 * s, 8 * s));
+    $('m3').setAttribute('stroke-width', (w * 0.7) * s);
+    for (const [id, P, r] of [['jS', S, 11], ['jE', E, 9], ['jH', H, 8]]) {
+      $(id).setAttribute('cx', P.x); $(id).setAttribute('cy', P.y); $(id).setAttribute('r', r * s);
+    }
+    $('effortOut').textContent = Math.round(effort * 100) + '%';
+    const col = mix(effort);
+    for (const id of ['m1', 'm2', 'm3']) $(id).setAttribute('stroke', col);
+    $('effortBar').style.width = Math.round(effort * 100) + '%';
+    $('effortBar').style.background = col;
+
+    // goal, reachability, and the remaining path from hand to goal
+    const g = $('goal');
+    g.setAttribute('transform', `translate(${goal.x} ${goal.y})`);
+    g.classList.toggle('unreach', !reach);
+    $('goalLabel').textContent = reach ? 'target' : 'out of reach';
+    $('goalLabel').setAttribute('y', goal.y > 300 ? -46 : 56);
+    const right = goal.x > 330, left = goal.x < 165;
+    $('goalLabel').setAttribute('text-anchor', right ? 'end' : left ? 'start' : 'middle');
+    $('goalLabel').setAttribute('x', right ? Math.min(34, 396 - goal.x) : left ? -34 : 0);
+    g.setAttribute('aria-valuetext', reach ? 'within reach' : 'out of reach');
+    const gap = Math.hypot(goal.x - H.x, goal.y - H.y);
+    $('trace').setAttribute('d', gap > 14 ? `M${H.x} ${H.y} L ${goal.x} ${goal.y}` : '');
+
+    if (Math.abs(qT[0] - q[0]) + Math.abs(qT[1] - q[1]) > 0.002) raf = requestAnimationFrame(draw);
+  }
+
+  // dragging (mouse, pen, touch)
+  const toSvg = (e) => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const r = p.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: Math.min(Math.max(r.x, VB.x0), VB.x1), y: Math.min(Math.max(r.y, VB.y0), VB.y1) };
+  };
+  let dragging = false;
+  const g = $('goal');
+  g.addEventListener('pointerdown', e => { dragging = true; g.setPointerCapture(e.pointerId); e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if (dragging) { goal = toSvg(e); update(); } });
+  g.addEventListener('pointerup', () => { dragging = false; });
+  g.addEventListener('pointercancel', () => { dragging = false; });
+  // tap or click anywhere in the figure to move the goal there
+  svg.addEventListener('pointerdown', e => { if (!g.contains(e.target)) { goal = toSvg(e); update(); } });
+  // keyboard
+  g.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 24 : 8;
+    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    goal = { x: Math.min(Math.max(goal.x + d[0], VB.x0), VB.x1), y: Math.min(Math.max(goal.y + d[1], VB.y0), VB.y1) };
+    update();
+  });
+  $('bodysize').addEventListener('input', e => { s = parseFloat(e.target.value); update(); });
+  update();
+})();
+</script>
 </body>
 </html>
