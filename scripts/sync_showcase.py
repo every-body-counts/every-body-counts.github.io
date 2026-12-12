@@ -12,6 +12,11 @@ Alt+Enter in Google Sheets). The n-th line of "Showcase caption" and
 "Showcase link" belongs to the n-th video. The first video is saved as
 videos/<organiser-name>.mp4, further ones as videos/<organiser-name>-2.mp4 etc.
 
+Order: an optional column "Showcase order" takes a number per video (again one
+per line). Videos are sorted by that number; videos without a number follow in
+the order of the sheet. The showcase box only appears once there are at least
+MIN_SLIDES videos.
+
 Each video is trimmed to 30 s, muted, scaled down to at most 1280x720 and saved
 as videos/<organiser-name>.mp4 (H.264) with a poster frame
 videos/<organiser-name>.jpg. videos/showcase.json records the Drive file behind
@@ -42,6 +47,7 @@ MANIFEST = OUT / "showcase.json"
 START, END = "<!-- showcase:start -->", "<!-- showcase:end -->"
 EXTS = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".gif"}
 MAX_SECONDS = 30
+MIN_SLIDES = 2
 SCALE = "scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
 DRIVE_ID = re.compile(r"(?:/d/|[?&]id=)([\w-]{20,})")
 MAX_BYTES = 200 * 1024 * 1024
@@ -155,9 +161,11 @@ def main() -> int:
     known = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     keep, slides = {}, []
     entries = []  # (row, file name, video reference, caption, link)
+    order = []    # sort key per entry: (0, number) if a number is given, else (1, position in sheet)
     for row in read_rows(sheet_id):
         refs = [r for r in lines(field(row, "showcase video"))]
         captions, links = lines(field(row, "showcase caption")), lines(field(row, "showcase link"))
+        numbers = lines(field(row, "showcase order"))
         n = 0
         for i, ref in enumerate(refs):
             if not ref:
@@ -167,6 +175,12 @@ def main() -> int:
             entries.append((row, name, ref,
                             captions[i] if i < len(captions) else "",
                             links[i] if i < len(links) else ""))
+            num = numbers[i].replace(",", ".") if i < len(numbers) else ""
+            try:
+                order.append((0, float(num), len(order)))
+            except ValueError:
+                order.append((1, 0.0, len(order)))
+    entries = [e for _, e in sorted(zip(order, entries), key=lambda x: x[0])]
 
     for row, name, ref, caption, link in entries:
         dst = OUT / name
@@ -212,6 +226,8 @@ def main() -> int:
 
     page = INDEX.read_text(encoding="utf-8")
     a, b = page.index(START) + len(START), page.index(END)
+    if len(slides) < MIN_SLIDES:  # videos stay downloaded, the box stays hidden
+        slides = []
     block = "".join("\n" + s for s in slides) + "\n        "
     if page[a:b] != block:
         INDEX.write_text(page[:a] + block + page[b:], encoding="utf-8")
