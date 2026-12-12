@@ -1,0 +1,32 @@
+name: Sync organiser photos from Google Drive
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # every six hours
+  workflow_dispatch:          # "Run workflow" button for an immediate sync
+
+permissions:
+  contents: write
+
+concurrency: sync-photos
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install gdown pillow pillow-heif
+      - run: python scripts/sync_photos.py
+        env:
+          DRIVE_FOLDER_URL: ${{ secrets.DRIVE_FOLDER_URL }}
+      - name: Commit new or changed photos
+        run: |
+          git add images
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "photo-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update organiser photos from Drive"
+          git push
