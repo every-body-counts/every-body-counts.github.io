@@ -3,7 +3,8 @@
 Organisers enter the file name of a video in the column "Showcase-Video" of the
 sheet "Organiser details" and upload the video to the shared Drive folder (any
 subfolder works; a link to a Drive file shared with "anyone with the link" also
-works). Optional columns: "Showcase caption" (what the clip shows) and
+works, and so does a direct public link to a video or GIF file, e.g. a GIF in a
+project's GitHub repository). Optional columns: "Showcase caption" (what the clip shows) and
 "Showcase link" (paper, code or project page).
 
 Each video is trimmed to 30 s, muted, scaled down to at most 1280x720 and saved
@@ -28,6 +29,7 @@ from urllib.parse import urlparse
 
 import gdown
 import imageio_ffmpeg
+import requests
 from sync_organisers import FOLDER_URL, INDEX, col, find_sheet_id, read_rows, slug
 
 OUT = INDEX.parent / "videos"
@@ -37,6 +39,22 @@ EXTS = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".gif"}
 MAX_SECONDS = 30
 SCALE = "scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
 DRIVE_ID = re.compile(r"(?:/d/|[?&]id=)([\w-]{20,})")
+MAX_BYTES = 200 * 1024 * 1024
+
+
+def fetch_url(url: str, dst: Path) -> None:
+    """Download a public video or GIF file (e.g. from a GitHub repository)."""
+    if re.match(r"^https://github\.com/[^/]+/[^/]+/blob/", url):  # page link -> raw file
+        url = url.replace("/blob/", "/raw/", 1)
+    with requests.get(url, stream=True, timeout=60) as r:
+        r.raise_for_status()
+        size = 0
+        with open(dst, "wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise ValueError("file larger than 200 MB")
+                f.write(chunk)
 
 
 def norm(s: str) -> str:
@@ -108,15 +126,19 @@ def main() -> int:
             continue
         name = slug(col(row, "name"))
         dst = OUT / name
-        m = DRIVE_ID.search(ref)
-        item = SimpleNamespace(id=m.group(1)) if m else files.get(norm(ref))
+        m = DRIVE_ID.search(ref) if "google.com" in ref else None
+        url = ref if re.match(r"^https?://\S+$", ref) and not m else ""
+        item = SimpleNamespace(id=m.group(1)) if m else SimpleNamespace(id=url) if url else files.get(norm(ref))
         if item is None:
             print(f"{ref}: not found in the Drive folder")
         elif item.id != known.get(name) or not dst.with_suffix(".mp4").exists():
             try:
                 with tempfile.TemporaryDirectory() as tmp:
                     src = Path(tmp) / "source"
-                    gdown.download(id=item.id, output=str(src), quiet=True, use_cookies=False)
+                    if url:
+                        fetch_url(url, src)
+                    else:
+                        gdown.download(id=item.id, output=str(src), quiet=True, use_cookies=False)
                     encode(src, dst)
                 known[name] = item.id
                 print(f"updated videos/{name}.mp4")
