@@ -194,6 +194,8 @@
     .person b { display: block; }
     .person span { color: var(--muted); font-size: .9rem; }
     .person a { font-size: .85rem; }
+    .person b a { font-size: inherit; color: inherit; text-decoration: none; }
+    .person b a:hover { color: var(--accent-2); text-decoration: underline; }
 
     /* ---------- series ---------- */
     .series { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 26px; }
@@ -383,6 +385,7 @@
     <h2>Organisers</h2>
     <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, extended reality, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings. The team spans career stages from PhD student to full professor.</p>
     <div class="people">
+      <!-- organisers:start -->
       <div class="person"><div class="avatar">FF<img src="images/fischer.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Florian Fischer</b><span>University of Cambridge</span></div>
       <div class="person"><div class="avatar">JB<img src="images/bergstrom.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Joanna Bergström</b><span>University of Copenhagen</span></div>
       <div class="person"><div class="avatar">NB<img src="images/bianchi-berthouze.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Nadia Bianchi-Berthouze</b><span>University College London</span></div>
@@ -397,6 +400,7 @@
       <div class="person"><div class="avatar">YP<img src="images/pai.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Yun Suen Pai</b><span>University of Auckland</span></div>
       <div class="person"><div class="avatar">PW<img src="images/wintersberger.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Philipp Wintersberger</b><span>IT:U Linz</span></div>
       <div class="person"><div class="avatar">CX<img src="images/xiao.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Cleo Xiao</b><span>University of Copenhagen</span></div>
+      <!-- organisers:end -->
     </div>
   </div>
 </section>
