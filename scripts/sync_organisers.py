@@ -22,10 +22,11 @@ def slug(name: str) -> str:
     return "-".join(s.lower().replace("_", " ").split())
 
 
-def find_sheet_id() -> str:
+def find_sheet_id(listing=None) -> str:
     if SHEET_ID:
         return SHEET_ID
-    listing = gdown.download_folder(url=FOLDER_URL, skip_download=True, quiet=True, use_cookies=False) or []
+    if listing is None:
+        listing = gdown.download_folder(url=FOLDER_URL, skip_download=True, quiet=True, use_cookies=False) or []
     for item in listing:
         if "organiser details" in Path(item.path).name.lower():
             return item.id

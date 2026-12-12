@@ -139,6 +139,28 @@
     }
     .card.open { border-style: dashed; box-shadow: none; background: transparent; }
 
+    /* ---------- showcases (slides come from the organiser sheet, see scripts/sync_showcase.py) ---------- */
+    .showcase { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+    @media (max-width: 640px) { .showcase { padding: 16px; } }
+    .showcase:not(:has(.slide)), body:not(:has(.showcase .slide)) .nav li:has(> a[href="#showcases"]) { display: none; }
+    .showcase-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+    .showcase-head h3 { margin: 0; }
+    .car-btns { display: flex; gap: 8px; }
+    .car-btns[hidden] { display: none; }
+    .car-btns button {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink); font: inherit; font-size: 1.05rem; cursor: pointer;
+    }
+    .car-btns button:hover:not(:disabled) { border-color: var(--ink-soft); }
+    .car-btns button:disabled { opacity: .35; cursor: default; }
+    .track { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .track::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 min(86%, 460px); margin: 0; scroll-snap-align: start; }
+    .slide:only-child { flex-basis: min(100%, 720px); }
+    .slide video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #121110; border-radius: 12px; }
+    .slide figcaption { padding-top: 12px; color: var(--ink-soft); font-size: .94rem; }
+    .slide .who { display: block; margin-top: 4px; color: var(--muted); font-size: .86rem; }
+
     /* ---------- dates ---------- */
     .dates { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .dates li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative; }
@@ -222,6 +244,9 @@
      Items marked with class="todo" still need to be filled in.
      Organiser photos: add square images as images/<surname>.jpg (see the
      img src in each .avatar). They appear automatically; initials show until then.
+     Showcase videos: organisers enter a video file name in the column
+     "Showcase-Video" of the organiser sheet and upload the video to the shared
+     Drive folder. scripts/sync_showcase.py adds it to the carousel.
      ================================================================= -->
 
 <nav class="nav" aria-label="Main">
@@ -229,6 +254,7 @@
     <a class="brand" href="#top">Every <span>Body</span> Counts</a>
     <ul>
       <li><a href="#about">About</a></li>
+      <li><a href="#showcases">Showcases</a></li>
       <li><a href="#dates">Dates</a></li>
       <li><a href="#cfp">Call for Participation</a></li>
       <li><a href="#programme">Programme</a></li>
@@ -291,6 +317,16 @@
       <div class="card"><span class="num">02</span><h3>It shapes what users choose to do</h3><p>Physical effort influences which strategy, input method, or device users choose, and when they abandon a task.</p></div>
       <div class="card"><span class="num">03</span><h3>Bodies differ</h3><p>Designs that assume an average body exclude people with different sizes, strengths, ages, and motor abilities.</p></div>
       <div class="card"><span class="num">04</span><h3>Physical harm accumulates</h3><p>Strain builds up over hours, months, or years, which short laboratory studies cannot capture.</p></div>
+    </div>
+    <div class="showcase" id="showcases">
+      <div class="showcase-head">
+        <div><div class="kicker">Showcases</div><h3>Simulated users from the organisers’ research</h3></div>
+        <div class="car-btns" hidden><button type="button" aria-label="Previous video">←</button><button type="button" aria-label="Next video">→</button></div>
+      </div>
+      <div class="track" role="region" aria-label="Showcase videos" tabindex="0">
+        <!-- showcase:start -->
+        <!-- showcase:end -->
+      </div>
     </div>
   </div>
 </section>
@@ -576,6 +612,32 @@
   });
   $('bodysize').addEventListener('input', e => { s = parseFloat(e.target.value); update(); });
   update();
+})();
+
+/* Showcase carousel: native scroll snapping; the buttons scroll by one slide.
+   Videos play while mostly visible, unless the visitor prefers reduced motion or saves data. */
+(function () {
+  const track = document.querySelector('#showcases .track');
+  if (!track || !track.querySelector('.slide')) return;
+  const btns = document.querySelector('#showcases .car-btns');
+  const [prev, next] = btns.querySelectorAll('button');
+  const step = () => track.querySelector('.slide').offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0);
+  function sync() {
+    const max = track.scrollWidth - track.clientWidth;
+    btns.hidden = max <= 1;
+    prev.disabled = track.scrollLeft <= 1;
+    next.disabled = track.scrollLeft >= max - 1;
+  }
+  prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+  next.addEventListener('click', () => track.scrollBy({ left: step() }));
+  track.addEventListener('scroll', sync, { passive: true });
+  new ResizeObserver(sync).observe(track);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  if (still || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+  }), { threshold: 0.6 });
+  track.querySelectorAll('video').forEach(v => io.observe(v));
 })();
 </script>
 </body>
