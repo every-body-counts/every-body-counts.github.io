@@ -12,34 +12,34 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbfaf7;
+      --bg: #f7f5f0;
       --surface: #ffffff;
-      --surface-2: #f3f1ec;
-      --ink: #1c2230;
-      --ink-soft: #4a5263;
-      --muted: #7a8193;
-      --line: #e4e1da;
-      --accent: #d9573b;        /* muscle red */
-      --accent-soft: #fbe7e1;
-      --accent-2: #1f7a74;      /* teal */
-      --accent-2-soft: #dff0ee;
+      --surface-2: #efebe3;
+      --ink: #1f1d1a;
+      --ink-soft: #4d4943;
+      --muted: #85807a;
+      --line: #e3ded5;
+      --accent: #a23b2a;        /* oxblood */
+      --accent-soft: #f3e3de;
+      --accent-2: #2f5d7c;      /* slate blue */
+      --accent-2-soft: #e2ebf2;
       --shadow: 0 1px 2px rgba(28,34,48,.05), 0 8px 24px rgba(28,34,48,.06);
       --radius: 16px;
       --maxw: 1240px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #12151c;
-        --surface: #1a1f29;
-        --surface-2: #202634;
-        --ink: #eceef3;
-        --ink-soft: #b9bfcc;
-        --muted: #8a92a3;
-        --line: #2c3342;
-        --accent: #ff7a5c;
-        --accent-soft: #3a2420;
-        --accent-2: #4fc1b8;
-        --accent-2-soft: #173230;
+        --bg: #161412;
+        --surface: #1f1c19;
+        --surface-2: #26221e;
+        --ink: #efebe5;
+        --ink-soft: #c2bbb2;
+        --muted: #918a81;
+        --line: #36312b;
+        --accent: #e07a63;
+        --accent-soft: #3b231d;
+        --accent-2: #8fb4d3;
+        --accent-2-soft: #1c2a36;
         --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
       }
     }
@@ -97,6 +97,7 @@
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { color: #fff; background: color-mix(in srgb, var(--accent) 88%, black); }
+    @media (prefers-color-scheme: dark) { .btn-primary, .btn-primary:hover { color: #1a0f0c; } }
     .btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
     .btn-ghost:hover { color: var(--ink); border-color: var(--ink-soft); }
     .hero-art svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -129,7 +130,7 @@
       padding: 22px; box-shadow: var(--shadow);
     }
     .card p { color: var(--ink-soft); margin: 0; font-size: .96rem; }
-    .num { font-family: "Fraunces", serif; font-size: 1.6rem; color: var(--accent); line-height: 1; margin-bottom: 10px; display: block; }
+    .num { font-family: "Fraunces", serif; font-size: 1.6rem; color: var(--muted); line-height: 1; margin-bottom: 10px; display: block; }
     .tag {
       display: inline-block; font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
       background: var(--accent-2-soft); color: var(--accent-2); margin-bottom: 10px;
@@ -141,8 +142,8 @@
     .dates li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative; }
     .dates .d { font-family: "Fraunces", serif; font-size: 1.25rem; display: block; }
     .dates .l { color: var(--ink-soft); font-size: .92rem; }
-    .dates li.key { border-color: var(--accent); background: var(--accent-soft); }
-    .dates li.key .d { color: var(--accent); }
+    .dates li.key { border-color: var(--ink-soft); }
+    .dates li.key .d { font-weight: 650; }
 
     /* ---------- cfp ---------- */
     .cfp { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; margin-top: 24px; }
@@ -171,7 +172,7 @@
     /* ---------- outcome banner ---------- */
     .banner {
       margin-top: 28px; border-radius: 20px; padding: 28px;
-      background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), color-mix(in srgb, var(--accent-2) 16%, var(--surface)));
       border: 1px solid var(--line);
     }
     .banner h3 { font-size: 1.4rem; }
@@ -183,10 +184,11 @@
     @media (max-width: 640px) { .person { flex-basis: calc((100% - 22px) / 2); } }
     .avatar {
       width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center;
-      font-family: "Fraunces", serif; font-size: 1.8rem; color: var(--accent);
-      background: var(--accent-soft); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden;
+      font-family: "Fraunces", serif; font-size: 1.8rem; color: var(--muted);
+      background: var(--surface-2); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar { position: relative; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .person b { display: block; }
     .person span { color: var(--muted); font-size: .9rem; }
     .person a { font-size: .85rem; }
@@ -195,11 +197,12 @@
     .series { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 26px; }
     .series .card { position: relative; }
     .series .yr { font-family: "Fraunces", serif; color: var(--muted); font-size: .95rem; }
-    .series .now { border-color: var(--accent); }
+    .series .now { border-color: var(--ink-soft); }
 
     footer { padding: 36px 0 48px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
+    .tbd { color: var(--muted); }
     .todo { background: #fff3b0; color: #5a4a00; padding: 0 4px; border-radius: 4px; font-size: .9em; }
     @media (prefers-color-scheme: dark) { .todo { background: #4a4000; color: #ffec8a; } }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
@@ -213,8 +216,8 @@
 <!-- =================================================================
      Website of the CHI 2027 workshop "Every Body Counts".
      Items marked with class="todo" still need to be filled in.
-     Organiser photos: put square images into images/ and replace the
-     initials in the .avatar divs with <img src="images/NAME.jpg" alt="">.
+     Organiser photos: add square images as images/<surname>.jpg (see the
+     img src in each .avatar). They appear automatically; initials show until then.
      ================================================================= -->
 
 <nav class="nav" aria-label="Main">
@@ -277,8 +280,7 @@
 
 <section id="about">
   <div class="wrap">
-    <div class="kicker">About the workshop</div>
-    <h2>The body is the missing layer of user simulation</h2>
+    <h2>About the workshop</h2>
     <p class="intro">Simulated users are increasingly used in HCI, including recent agents based on large language models. Yet they rarely model the layer between users' goals and the resulting changes to an interface: the goal-directed body movements through which users act, and which, in turn, shape their decisions. In biomechanical user simulations, musculoskeletal models are controlled according to established theories of motor control, so that performance, effort, and fatigue emerge from a physiologically plausible process rather than being predicted from statistical regularities in data. Their predictions can be tested against measurements and can help explain <em>why</em> users behave the way they do.</p>
     <div class="grid g4">
       <div class="card"><span class="num">01</span><h3>The body constrains what users can do</h3><p>Thumb reach limits one-handed phone use, walking reduces touch accuracy, and mid-air input quickly tires the arm.</p></div>
@@ -291,7 +293,6 @@
 
 <section class="alt" id="areas">
   <div class="wrap">
-    <div class="kicker">Where the body matters</div>
     <h2>Application areas</h2>
     <p class="intro">The potential of biomechanical simulations for HCI is enormous, but how to realise it is unclear. We start from concrete problems in areas such as these, and welcome many more.</p>
     <div class="grid g3">
@@ -306,22 +307,20 @@
 
 <section id="dates">
   <div class="wrap">
-    <div class="kicker">Important dates</div>
-    <h2>Key dates</h2>
+    <h2>Important dates</h2>
     <p class="intro">All deadlines are 23:59 Anywhere on Earth (AoE).</p>
     <ul class="dates">
-      <li><span class="d">17 Dec 2026</span><span class="l">Call for participation opens</span></li>
+      <li><span class="d">12 Dec 2026</span><span class="l">Call for participation opens</span></li>
       <li class="key"><span class="d">7 Feb 2027</span><span class="l">Problem statement submission deadline</span></li>
-      <li><span class="d">18 Feb 2027</span><span class="l">Notification of acceptance <span class="todo">tentative</span></span></li>
-      <li><span class="d">10–14 May 2027</span><span class="l">CHI 2027, Pittsburgh (workshop day <span class="todo">TBA</span>)</span></li>
+      <li><span class="d">18 Feb 2027</span><span class="l">Notification of acceptance <span class="tbd">(tentative)</span></span></li>
+      <li><span class="d">10–14 May 2027</span><span class="l">CHI 2027, Pittsburgh (workshop day <span class="tbd">TBA</span>)</span></li>
     </ul>
   </div>
 </section>
 
 <section class="alt" id="cfp">
   <div class="wrap">
-    <div class="kicker">Call for participation</div>
-    <h2>Bring a problem where the body matters</h2>
+    <h2>Call for participation</h2>
     <div class="cfp">
       <div>
         <p>Users interact through their bodies, and the effort of their movements shapes their decisions. Musculoskeletal models controlled according to established theories of motor control can capture this, enabling embodied user simulations that can be tested against measurements and help explain why users behave as they do.</p>
@@ -332,15 +331,16 @@
           <li>its stakeholders and current evaluation practice,</li>
           <li>which design decisions a simulation could support, and what it would need to predict to do so reliably.</li>
         </ul>
-        <p>Accepted statements will be published on this website and as workshop proceedings on arXiv. At least one author of each accepted statement must register for the workshop and attend in person.</p>
-        <div class="cta"><a class="btn btn-primary" href="#" aria-disabled="true">Submission link <span class="todo">TBA</span></a></div>
+        <p>Accepted statements will be published on this website and as workshop proceedings on arXiv. At least one author of each accepted statement must register for the workshop and attend in person. The workshop is open to all CHI 2027 attendees. If places are limited, authors of accepted problem statements have priority.</p>
+        <div class="cta"><a class="btn btn-primary" href="https://forms.gle/fqcPawz1grnCcLPB7">Submit a problem statement</a></div>
       </div>
       <aside class="aside" aria-label="Submission facts">
         <dl>
           <dt>Format</dt><dd>In person, two sessions</dd>
+          <dt>Attendance</dt><dd>Approx. 30, open to all CHI attendees, priority for accepted authors</dd>
           <dt>Submission</dt><dd>Up to 2 pages plus references, ACM double column</dd>
           <dt>Deadline</dt><dd>7 February 2027 (AoE)</dd>
-          <dt>Submit via</dt><dd><span class="todo">TBA</span></dd>
+          <dt>Submit via</dt><dd><a href="https://forms.gle/fqcPawz1grnCcLPB7">Google Form</a></dd>
           <dt>Publication</dt><dd>Website and arXiv proceedings</dd>
           <dt>Contact</dt><dd><a href="mailto:fjf33@cam.ac.uk">fjf33@cam.ac.uk</a></dd>
         </dl>
@@ -351,9 +351,8 @@
 
 <section id="programme">
   <div class="wrap">
-    <div class="kicker">Programme</div>
-    <h2>Tentative schedule</h2>
-    <p class="intro">One week before the workshop, we publish the accepted problem statements here.</p>
+    <h2>Programme</h2>
+    <p class="intro">The schedule is tentative. One week before the workshop, we publish the accepted problem statements here.</p>
 
     <div class="session">
       <h3>Session 1 · What should embodied simulated users predict? <small>~80 min</small></h3>
@@ -379,33 +378,30 @@
 
 <section class="alt" id="organisers">
   <div class="wrap">
-    <div class="kicker">Organisers</div>
-    <h2>Who we are</h2>
+    <h2>Organisers</h2>
     <p class="intro">The organisers combine expertise in biomechanical and computational user modelling, the role of the body in interaction, extended reality, accessibility, physical human–robot interaction, and human–machine cooperation in safety-critical settings. The team spans career stages from PhD student to full professor.</p>
     <div class="people">
-      <!-- TODO: replace initials with photos, e.g. <div class="avatar"><img src="images/fischer.jpg" alt=""></div> -->
-      <div class="person"><div class="avatar">FF</div><b>Florian Fischer</b><span>University of Cambridge</span></div>
-      <div class="person"><div class="avatar">JB</div><b>Joanna Bergström</b><span>University of Copenhagen</span></div>
-      <div class="person"><div class="avatar">NB</div><b>Nadia Bianchi-Berthouze</b><span>University College London</span></div>
-      <div class="person"><div class="avatar">MC</div><b>Mark Colley</b><span>University College London</span></div>
-      <div class="person"><div class="avatar">PE</div><b>Patrick Ebel</b><span>Hasso Plattner Institute</span></div>
-      <div class="person"><div class="avatar">AF</div><b>Arthur Fleig</b><span>ScaDS.AI, Leipzig University</span></div>
-      <div class="person"><div class="avatar">HJ</div><b>Haoyang Jiang</b><span>Monash University</span></div>
-      <div class="person"><div class="avatar">PK</div><b>Per Ola Kristensson</b><span>University of Cambridge</span></div>
-      <div class="person"><div class="avatar">DK</div><b>Dana Kulić</b><span>Monash University</span></div>
-      <div class="person"><div class="avatar">FL</div><b>Franklin Mingzhe Li</b><span>UNC-Chapel Hill</span></div>
-      <div class="person"><div class="avatar">AO</div><b>Antti Oulasvirta</b><span>Aalto University</span></div>
-      <div class="person"><div class="avatar">YP</div><b>Yun Suen Pai</b><span>University of Auckland</span></div>
-      <div class="person"><div class="avatar">PW</div><b>Philipp Wintersberger</b><span>IT:U Linz</span></div>
-      <div class="person"><div class="avatar">CX</div><b>Cleo Xiao</b><span>University of Copenhagen</span></div>
+      <div class="person"><div class="avatar">FF<img src="images/fischer.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Florian Fischer</b><span>University of Cambridge</span></div>
+      <div class="person"><div class="avatar">JB<img src="images/bergstrom.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Joanna Bergström</b><span>University of Copenhagen</span></div>
+      <div class="person"><div class="avatar">NB<img src="images/bianchi-berthouze.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Nadia Bianchi-Berthouze</b><span>University College London</span></div>
+      <div class="person"><div class="avatar">MC<img src="images/colley.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Mark Colley</b><span>University College London</span></div>
+      <div class="person"><div class="avatar">PE<img src="images/ebel.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Patrick Ebel</b><span>Hasso Plattner Institute</span></div>
+      <div class="person"><div class="avatar">AF<img src="images/fleig.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Arthur Fleig</b><span>ScaDS.AI, Leipzig University</span></div>
+      <div class="person"><div class="avatar">HJ<img src="images/jiang.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Haoyang Jiang</b><span>Monash University</span></div>
+      <div class="person"><div class="avatar">PK<img src="images/kristensson.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Per Ola Kristensson</b><span>University of Cambridge</span></div>
+      <div class="person"><div class="avatar">DK<img src="images/kulic.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Dana Kulić</b><span>Monash University</span></div>
+      <div class="person"><div class="avatar">FL<img src="images/li.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Franklin Mingzhe Li</b><span>UNC-Chapel Hill</span></div>
+      <div class="person"><div class="avatar">AO<img src="images/oulasvirta.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Antti Oulasvirta</b><span>Aalto University</span></div>
+      <div class="person"><div class="avatar">YP<img src="images/pai.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Yun Suen Pai</b><span>University of Auckland</span></div>
+      <div class="person"><div class="avatar">PW<img src="images/wintersberger.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Philipp Wintersberger</b><span>IT:U Linz</span></div>
+      <div class="person"><div class="avatar">CX<img src="images/xiao.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>Cleo Xiao</b><span>University of Copenhagen</span></div>
     </div>
   </div>
 </section>
 
 <section id="series">
   <div class="wrap">
-    <div class="kicker">Workshop series</div>
-    <h2>Part of an ongoing conversation</h2>
+    <h2>Workshop series</h2>
     <div class="series">
       <div class="card"><div class="yr">UIST 2025 · Busan</div><h3>Mind &amp; Motion</h3><p>Integrating biomechanics and cognitive models in HCI; around 30 participants. <a href="https://mind-and-motion.github.io/">Website</a></p></div>
       <div class="card"><div class="yr">S³CIX 2026 · Glasgow</div><h3>Expert workshop</h3><p>Open technical problems in biomechanical interaction modelling and a timeline for addressing them. <a href="https://s3cix.computationalinteraction.org/workshops/workshop_Biomech/">Website</a></p></div>
