@@ -2,7 +2,7 @@ name: Sync organisers from Google Drive
 
 on:
   schedule:
-    - cron: "23 */6 * * *"   # every six hours
+    - cron: "17 */6 * * *"   # every six hours
   workflow_dispatch:          # "Run workflow" button for an immediate sync
 
 permissions:
