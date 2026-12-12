@@ -158,6 +158,13 @@
     .slide { flex: 0 0 min(86%, 460px); margin: 0; scroll-snap-align: start; }
     .slide:only-child { flex-basis: min(100%, 720px); }
     .slide video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #121110; border-radius: 12px; }
+    .slide .yt, .slide iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #121110 center / cover no-repeat; }
+    .slide .yt { position: relative; cursor: pointer; padding: 0; }
+    .slide .yt span {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%;
+      display: grid; place-items: center; padding-left: 4px; font-size: 1.4rem; color: #fff; background: rgba(18,17,16,.72);
+    }
+    .slide .yt:hover span, .slide .yt:focus-visible span { background: var(--accent); }
     .slide figcaption { padding-top: 12px; color: var(--ink-soft); font-size: .94rem; }
     .slide .who { display: block; margin-top: 4px; color: var(--muted); font-size: .86rem; }
 
@@ -633,6 +640,16 @@
   next.addEventListener('click', () => track.scrollBy({ left: step() }));
   track.addEventListener('scroll', sync, { passive: true });
   new ResizeObserver(sync).observe(track);
+  /* YouTube slides: the player (privacy-enhanced mode) loads only after a click */
+  track.querySelectorAll('.yt').forEach(b => b.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) +
+      '?autoplay=1&rel=0&playsinline=1' + (+b.dataset.start ? '&start=' + (+b.dataset.start) : '');
+    f.title = b.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+  }));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   if (still || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(entries => entries.forEach(e => {

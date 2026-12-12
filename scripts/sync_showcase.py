@@ -7,6 +7,11 @@ works, and so does a direct public link to a video or GIF file, e.g. a GIF in a
 project's GitHub repository). Optional columns: "Showcase caption" (what the clip shows) and
 "Showcase link" (paper, code or project page).
 
+Several videos per person: put one entry per line in the cell (Ctrl+Enter or
+Alt+Enter in Google Sheets). The n-th line of "Showcase caption" and
+"Showcase link" belongs to the n-th video. The first video is saved as
+videos/<organiser-name>.mp4, further ones as videos/<organiser-name>-2.mp4 etc.
+
 Each video is trimmed to 30 s, muted, scaled down to at most 1280x720 and saved
 as videos/<organiser-name>.mp4 (H.264) with a poster frame
 videos/<organiser-name>.jpg. videos/showcase.json records the Drive file behind
@@ -40,6 +45,26 @@ MAX_SECONDS = 30
 SCALE = "scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
 DRIVE_ID = re.compile(r"(?:/d/|[?&]id=)([\w-]{20,})")
 MAX_BYTES = 200 * 1024 * 1024
+YOUTUBE = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/|v/)|youtu\.be/)([\w-]{11})")
+
+
+def youtube(ref: str) -> tuple[str, int]:
+    """YouTube video ID and start time in seconds, or ("", 0) for other references."""
+    m = YOUTUBE.search(ref)
+    if not m:
+        return "", 0
+    t = re.search(r"[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)s?", ref)
+    start = sum(int(x or 0) * f for x, f in zip(t.groups(), (3600, 60, 1))) if t else 0
+    return m.group(1), start
+
+
+def youtube_poster(video_id: str, dst: Path) -> None:
+    """Save YouTube's thumbnail locally, so visitors only contact YouTube when they press play."""
+    for size in ("maxresdefault", "hqdefault"):
+        r = requests.get(f"https://i.ytimg.com/vi/{video_id}/{size}.jpg", timeout=30)
+        if r.ok and len(r.content) > 2000:
+            dst.with_suffix(".jpg").write_bytes(r.content)
+            return
 
 
 def fetch_url(url: str, dst: Path) -> None:
@@ -88,16 +113,25 @@ def encode(src: Path, dst: Path) -> None:
         shutil.move(jpg, dst.with_suffix(".jpg"))
 
 
-def slide(row: dict, name: str) -> str:
+def lines(value: str) -> list[str]:
+    return [l.strip() for l in value.splitlines()]
+
+
+def slide(row: dict, name: str, caption: str, link: str, yt: tuple[str, int] = ("", 0)) -> str:
     person = col(row, "name")
     who = [html.escape(person), html.escape(col(row, "affiliation"))]
-    link = field(row, "showcase link")
     if re.match(r"^https?://\S+$", link):
         host = urlparse(link).netloc.removeprefix("www.")
         who.append(f'<a href="{html.escape(link, quote=True)}">{html.escape(host)}</a>')
-    return (f'        <figure class="slide"><video src="videos/{name}.mp4" poster="videos/{name}.jpg" '
-            f'aria-label="Showcase by {html.escape(person, quote=True)}" muted loop playsinline controls preload="none"></video>'
-            f'<figcaption>{html.escape(field(row, "showcase caption"))}'
+    if yt[0]:  # YouTube: thumbnail with a play button; the player only loads after a click
+        poster = f' style="background-image:url(videos/{name}.jpg)"' if (OUT / f"{name}.jpg").exists() else ""
+        media = (f'<button type="button" class="yt" data-yt="{yt[0]}" data-start="{yt[1]}"{poster} '
+                 f'aria-label="Play video by {html.escape(person, quote=True)} (YouTube)"><span aria-hidden="true">▶</span></button>')
+    else:
+        media = (f'<video src="videos/{name}.mp4" poster="videos/{name}.jpg" '
+                 f'aria-label="Showcase by {html.escape(person, quote=True)}" muted loop playsinline controls preload="none"></video>')
+    return (f'        <figure class="slide">{media}'
+            f'<figcaption>{html.escape(caption)}'
             f'<span class="who">{" · ".join(w for w in who if w)}</span></figcaption></figure>')
 
 
@@ -120,12 +154,34 @@ def main() -> int:
     OUT.mkdir(exist_ok=True)
     known = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     keep, slides = {}, []
+    entries = []  # (row, file name, video reference, caption, link)
     for row in read_rows(sheet_id):
-        ref = field(row, "showcase video")
-        if not ref:
-            continue
-        name = slug(col(row, "name"))
+        refs = [r for r in lines(field(row, "showcase video"))]
+        captions, links = lines(field(row, "showcase caption")), lines(field(row, "showcase link"))
+        n = 0
+        for i, ref in enumerate(refs):
+            if not ref:
+                continue
+            n += 1
+            name = slug(col(row, "name")) + ("" if n == 1 else f"-{n}")
+            entries.append((row, name, ref,
+                            captions[i] if i < len(captions) else "",
+                            links[i] if i < len(links) else ""))
+
+    for row, name, ref, caption, link in entries:
         dst = OUT / name
+        yt = youtube(ref)
+        if yt[0]:  # embedded, not downloaded; only the thumbnail is stored
+            if known.get(name) != "youtube:" + yt[0] or not dst.with_suffix(".jpg").exists():
+                dst.with_suffix(".mp4").unlink(missing_ok=True)
+                try:
+                    youtube_poster(yt[0], dst)
+                except Exception as e:
+                    print(f"no thumbnail for {ref}: {e}")
+                print(f"updated YouTube video {yt[0]} for {name}")
+            keep[name] = known[name] = "youtube:" + yt[0]
+            slides.append(slide(row, name, caption, link, yt))
+            continue
         m = DRIVE_ID.search(ref) if "google.com" in ref else None
         url = ref if re.match(r"^https?://\S+$", ref) and not m else ""
         item = SimpleNamespace(id=m.group(1)) if m else SimpleNamespace(id=url) if url else files.get(norm(ref))
@@ -146,7 +202,7 @@ def main() -> int:
                 print(f"skip {ref}: {e}")
         if dst.with_suffix(".mp4").exists():
             keep[name] = known.get(name, "")
-            slides.append(slide(row, name))
+            slides.append(slide(row, name, caption, link))
 
     for f in OUT.iterdir():  # videos whose entry was removed from the sheet
         if f.suffix in (".mp4", ".jpg") and f.stem not in keep:
