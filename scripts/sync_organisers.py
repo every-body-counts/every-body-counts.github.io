@@ -33,11 +33,41 @@ def find_sheet_id(listing=None) -> str:
     return ""
 
 
-def read_rows(sheet_id: str) -> list[dict]:
+def _cells_xlsx(sheet_id: str) -> list[list[str]]:
+    """Read the first tab via the XLSX export, which keeps the targets of linked
+    text (e.g. a cell showing a video title that links to YouTube)."""
+    from openpyxl import load_workbook
+    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=xlsx"
+    r = requests.get(url, timeout=30)
+    r.raise_for_status()
+    ws = load_workbook(io.BytesIO(r.content)).worksheets[0]
+    rows = []
+    for row in ws.iter_rows():
+        cells = []
+        for c in row:
+            text = "" if c.value is None else str(c.value)
+            target = c.hyperlink.target if c.hyperlink is not None and c.hyperlink.target else ""
+            # Linked text without a visible URL: use the link itself.
+            if target and not re.search(r"https?://", text):
+                text = target
+            cells.append(text)
+        rows.append(cells)
+    return rows
+
+
+def _cells_csv(sheet_id: str) -> list[list[str]]:
     url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv"
     r = requests.get(url, timeout=30)
     r.raise_for_status()
-    rows = list(csv.reader(io.StringIO(r.content.decode("utf-8"))))
+    return list(csv.reader(io.StringIO(r.content.decode("utf-8"))))
+
+
+def read_rows(sheet_id: str) -> list[dict]:
+    try:
+        rows = _cells_xlsx(sheet_id)
+    except Exception as e:  # fall back to the plain-text export
+        print(f"XLSX export failed ({e}); using CSV")
+        rows = _cells_csv(sheet_id)
     # The header row is the one starting with "Name" (instructions sit above it).
     for i, row in enumerate(rows):
         if row and row[0].strip().lower() == "name":
