@@ -64,6 +64,28 @@ def youtube(ref: str) -> tuple[str, int]:
     return m.group(1), start
 
 
+LINKEDIN = re.compile(r"linkedin\.com/(?:feed/update/|embed/feed/update/)?(urn:li:(?:activity|share|ugcPost):\d+)|linkedin\.com/posts/\S*?-activity-(\d+)")
+
+
+def linkedin(ref: str) -> str:
+    """URN of a public LinkedIn post (e.g. urn:li:activity:123), or "" for other references."""
+    m = LINKEDIN.search(ref)
+    if not m:
+        return ""
+    return m.group(1) or f"urn:li:activity:{m.group(2)}"
+
+
+def linkedin_poster(urn: str, dst: Path) -> None:
+    """Save the post's preview image (og:image) locally, if LinkedIn provides one."""
+    r = requests.get(f"https://www.linkedin.com/feed/update/{urn}/", timeout=30,
+                     headers={"User-Agent": "Mozilla/5.0 (compatible; every-body-counts-sync)"})
+    m = re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', r.text) if r.ok else None
+    if m:
+        img = requests.get(html.unescape(m.group(1)), timeout=30)
+        if img.ok and len(img.content) > 2000:
+            dst.with_suffix(".jpg").write_bytes(img.content)
+
+
 def youtube_poster(video_id: str, dst: Path) -> None:
     """Save YouTube's thumbnail locally, so visitors only contact YouTube when they press play."""
     for size in ("maxresdefault", "hqdefault"):
@@ -123,13 +145,18 @@ def lines(value: str) -> list[str]:
     return [l.strip() for l in value.splitlines()]
 
 
-def slide(row: dict, name: str, caption: str, link: str, yt: tuple[str, int] = ("", 0)) -> str:
+def slide(row: dict, name: str, caption: str, link: str, yt: tuple[str, int] = ("", 0), li: str = "") -> str:
     person = col(row, "name")
     who = [html.escape(person), html.escape(col(row, "affiliation"))]
     if re.match(r"^https?://\S+$", link):
         host = urlparse(link).netloc.removeprefix("www.")
         who.append(f'<a href="{html.escape(link, quote=True)}">{html.escape(host)}</a>')
-    if yt[0]:  # YouTube: thumbnail with a play button; the player only loads after a click
+    if li:  # LinkedIn: preview with a play button; the whole post only loads after a click
+        poster = f' style="background-image:url(videos/{name}.jpg)"' if (OUT / f"{name}.jpg").exists() else ""
+        media = (f'<button type="button" class="yt li" data-li="{html.escape(li, quote=True)}"{poster} '
+                 f'aria-label="Show LinkedIn post by {html.escape(person, quote=True)}">'
+                 f'<span aria-hidden="true">▶</span><em>LinkedIn post</em></button>')
+    elif yt[0]:  # YouTube: thumbnail with a play button; the player only loads after a click
         poster = f' style="background-image:url(videos/{name}.jpg)"' if (OUT / f"{name}.jpg").exists() else ""
         media = (f'<button type="button" class="yt" data-yt="{yt[0]}" data-start="{yt[1]}"{poster} '
                  f'aria-label="Play video by {html.escape(person, quote=True)} (YouTube)"><span aria-hidden="true">▶</span></button>')
@@ -184,6 +211,19 @@ def main() -> int:
 
     for row, name, ref, caption, link in entries:
         dst = OUT / name
+        li = linkedin(ref)
+        if li:  # embedded, not downloaded; only a preview image is stored, if available
+            if known.get(name) != "linkedin:" + li:
+                dst.with_suffix(".mp4").unlink(missing_ok=True)
+                dst.with_suffix(".jpg").unlink(missing_ok=True)
+                try:
+                    linkedin_poster(li, dst)
+                except Exception as e:
+                    print(f"no preview for {ref}: {e}")
+                print(f"updated LinkedIn post {li} for {name}")
+            keep[name] = known[name] = "linkedin:" + li
+            slides.append(slide(row, name, caption, link, li=li))
+            continue
         yt = youtube(ref)
         if yt[0]:  # embedded, not downloaded; only the thumbnail is stored
             if known.get(name) != "youtube:" + yt[0] or not dst.with_suffix(".jpg").exists():

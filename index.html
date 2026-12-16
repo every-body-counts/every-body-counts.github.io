@@ -165,6 +165,12 @@
       display: grid; place-items: center; padding-left: 4px; font-size: 1.4rem; color: #fff; background: rgba(18,17,16,.72);
     }
     .slide .yt:hover span, .slide .yt:focus-visible span { background: var(--accent); }
+    .slide .li { background-color: #2b2a28; }
+    .slide .li em {
+      position: absolute; left: 12px; top: 12px; font-style: normal; font-size: .75rem; font-weight: 600;
+      color: #fff; background: rgba(18,17,16,.72); padding: 3px 9px; border-radius: 999px;
+    }
+    .slide iframe.li-post { aspect-ratio: auto; height: 560px; background: #fff; }
     .slide figcaption { padding-top: 12px; color: var(--ink-soft); font-size: .94rem; }
     .slide .who { display: block; margin-top: 4px; color: var(--muted); font-size: .86rem; }
 
@@ -649,11 +655,17 @@
   next.addEventListener('click', () => track.scrollBy({ left: step() }));
   track.addEventListener('scroll', sync, { passive: true });
   new ResizeObserver(sync).observe(track);
-  /* YouTube slides: the player (privacy-enhanced mode) loads only after a click */
+  /* YouTube and LinkedIn slides: the player or post loads only after a click */
   track.querySelectorAll('.yt').forEach(b => b.addEventListener('click', () => {
     const f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) +
-      '?autoplay=1&rel=0&playsinline=1' + (+b.dataset.start ? '&start=' + (+b.dataset.start) : '');
+    if (b.dataset.li) {
+      if (!/^urn:li:(activity|share|ugcPost):\d+$/.test(b.dataset.li)) return;
+      f.src = 'https://www.linkedin.com/embed/feed/update/' + b.dataset.li;
+      f.className = 'li-post';
+    } else {
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) +
+        '?autoplay=1&rel=0&playsinline=1' + (+b.dataset.start ? '&start=' + (+b.dataset.start) : '');
+    }
     f.title = b.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
